@@ -1,25 +1,50 @@
-# Input data perusahaan
-nama = input("Nama perusahaan: ")
-pendapatan = float(input("Pendapatan (Rp): "))
-laba_bersih = float(input("Laba bersih (Rp): "))
-total_aset = float(input("Total aset (Rp): "))
-total_utang = float(input("Total utang (Rp): "))
+# ============================================
+# KALKULATOR RASIO KEUANGAN — VERSI FIXED
+# Memperbaiki bug: DER negatif, insolvensi,
+# dan kondisi status yang tidak akurat
+# ============================================
 
-# Hitung rasio — sama seperti hitung BMI
-profit_margin = (laba_bersih / pendapatan) * 100
-roa = (laba_bersih / total_aset) * 100
-der = total_utang / (total_aset - total_utang)
+def analisis_keuangan():
+    print("=== ANALISIS KESEHATAN KEUANGAN ===")
 
-# Analisis — sama seperti if/elif/else di BMI
-print(f"\n=== HASIL ANALISIS: {nama} ===")
-print(f"Profit Margin : {profit_margin:.1f}%")
-print(f"ROA           : {roa:.1f}%")
-print(f"DER           : {der:.2f}x")
+    nama    = input("Nama perusahaan  : ")
+    rev     = float(input("Pendapatan (Rp)  : "))
+    laba    = float(input("Laba bersih (Rp) : "))
+    aset    = float(input("Total aset (Rp)  : "))
+    utang   = float(input("Total utang (Rp) : "))
 
-# Kesimpulan FA
-if profit_margin >= 15 and roa >= 5:
-    print("Status: SEHAT — perusahaan menguntungkan")
-elif profit_margin >= 5:
-    print("Status: CUKUP — ada ruang untuk perbaikan")
-else:
-    print("Status: PERHATIAN — margin terlalu tipis")
+    print(f"\n=== HASIL: {nama} ===")
+
+    # ── PERBAIKAN BUG 1 & 2: Cek insolvensi DULU ──
+    ekuitas = aset - utang
+
+    if ekuitas <= 0:
+        print("⛔ INSOLVEN — Utang melebihi total aset!")
+        print(f"   Ekuitas negatif: Rp{ekuitas:,.0f}")
+        print(f"   Kelebihan utang : Rp{abs(ekuitas):,.0f}")
+        print("   Perusahaan ini secara teknis BANGKRUT.")
+        print("   Tidak ada rasio yang bermakna untuk dihitung.")
+        return   # stop — tidak lanjut hitung rasio
+
+    # ── Baru hitung rasio kalau ekuitas positif ──
+    margin  = laba / rev * 100
+    roa     = laba / aset * 100
+    der     = utang / ekuitas   # FIXED: pakai ekuitas, bukan (aset-utang)
+
+    print(f"Profit Margin : {margin:.2f}%")
+    print(f"ROA           : {roa:.2f}%")
+    print(f"DER           : {der:.2f}x")
+    print(f"Ekuitas       : Rp{ekuitas:,.0f}")
+
+    # ── PERBAIKAN BUG 3: Status mempertimbangkan DER ──
+    if der > 3:
+        print("⚠️  BERISIKO TINGGI — DER terlalu besar")
+    elif margin >= 15 and roa >= 5 and der <= 2:
+        print("✅ SEHAT — Keuangan solid")
+    elif margin >= 5 and der <= 3:
+        print("⚠️  CUKUP — Ada yang perlu diperbaiki")
+    else:
+        print("❌ PERHATIAN — Margin tipis atau utang besar")
+
+
+analisis_keuangan()
